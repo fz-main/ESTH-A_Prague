@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ESTHÉA — Centrum Mikropigmentace Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@200;300;400&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a87c;
+    --rose: #d4a09a;
+    --blush: #e8c8c0;
+    --cream: #f5ede6;
+    --deep: #0e0b0a;
+    --dark: #140f0d;
+    --mid: #1e1612;
+    --card: #1a1310;
+    --glass: rgba(20,15,12,0.72);
+    --border: rgba(201,168,124,0.18);
+    --text: #f0e8e0;
+    --muted: rgba(240,232,224,0.48);
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── CANVAS ─── */
+  #canvas-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ─── NAVBAR ─── */
+  #navbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 48px;
+    background: linear-gradient(180deg, rgba(14,11,10,0.9) 0%, transparent 100%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    transition: background 0.4s;
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    font-weight: 300;
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--rose); font-style: italic; }
+
+  .nav-right { display: flex; align-items: center; gap: 32px; }
+
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    font-family: var(--font-body);
+    font-size: 0.72rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .lang-switcher {
+    display: flex;
+    gap: 4px;
+    background: rgba(201,168,124,0.08);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 4px 6px;
+  }
+  .lang-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    padding: 5px 10px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .lang-btn.active {
+    background: var(--gold);
+    color: var(--deep);
+    font-weight: 400;
+  }
+
+  /* ─── SECTIONS ─── */
+  section { position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  #hero {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+    gap: 0;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-body);
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    opacity: 0;
+    transform: translateY(30px);
+    margin-bottom: 8px;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .hero-subtitle {
+    font-family: var(--font-display);
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+    margin-top: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .hero-cta {
+    margin-top: 48px;
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 14px 36px;
+    background: var(--gold);
+    color: var(--deep);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.35s;
+  }
+  .btn-primary:hover { background: var(--blush); transform: translateY(-2px); }
+
+  .btn-ghost {
+    display: inline-block;
+    padding: 14px 36px;
+    background: transparent;
+    color: var(--gold);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid rgba(201,168,124,0.4);
+    cursor: pointer;
+    transition: all 0.35s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--cream); }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+  }
+  .hero-scroll-hint span {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(180deg, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ─── INTRO STRIP ─── */
+  #intro-strip {
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .strip-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 20px;
+  }
+
+  .strip-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.4rem);
+    font-weight: 300;
+    line-height: 1.12;
+    color: var(--cream);
+  }
+  .strip-heading em { font-style: italic; color: var(--gold); }
+
+  .strip-body {
+    font-size: 0.88rem;
+    line-height: 1.9;
+    color: var(--muted);
+    font-weight: 300;
+    margin-top: 8px;
+  }
+
+  .strip-stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+  }
+
+  .stat-item { border-left: 1px solid var(--border); padding-left: 20px; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ─── SERVICES / BENTO ─── */
+  #services-section {
+    padding: 80px 0 160px;
+    overflow: hidden;
+  }
+
+  .services-header {
+    padding: 0 48px;
+    margin-bottom: 60px;
+    text-align: center;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* diagonal data signals */
+  #data-signals-container {
+    position: relative;
+    height: 60px;
+    overflow: hidden;
+    margin-bottom: 48px;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  }
+  .data-signal {
+    position: absolute;
+    font-family: var(--font-body);
+    font-size: 0.6rem;
+    font-weight: 300;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--rose);
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  /* BENTO GRID */
+  #bento-wrapper {
+    padding: 0 48px;
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 16px;
+    will-change: transform;
+  }
+
+  .bento-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: border-color 0.4s;
+    will-change: transform;
+    transform-style: preserve-3d;
+  }
+  .bento-card:hover { border-color: rgba(201,168,124,0.4); }
+
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(201,168,124,0.06) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s;
+    pointer-events: none;
+  }
+  .bento-card:hover::before { opacity: 1; }
+
+  .card-1 { grid-column: span 5; grid-row: span 2; }
+  .card-2 { grid-column: span 7; }
+  .card-3 { grid-column: span 4; }
+  .card-4 { grid-column: span 3; }
+  .card-5 { grid-column: span 5; }
+  .card-6 { grid-column: span 7; }
+
+  .bento-tag {
+    display: inline-block;
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rose);
+    border: 1px solid rgba(212,160,154,0.3);
+    padding: 4px 10px;
+    margin-bottom: 20px;
+  }
+
+  .bento-card-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 16px;
+  }
+  .bento-card-title em { font-style: italic; color: var(--gold); }
+
+  .bento-card-body {
+    font-size: 0.82rem;
+    line-height: 1.85;
+    color: var(--muted);
+    font-weight: 300;
+    filter: blur(5px);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.6s ease;
+  }
+  .bento-card:hover .bento-card-body {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .bento-price {
+    margin-top: 24px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+  }
+
+  .bento-accent-line {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    transition: width 0.5s ease;
+  }
+  .bento-card:hover .bento-accent-line { width: 100%; }
+
+  .bento-num {
+    position: absolute;
+    top: 28px; right: 32px;
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(201,168,124,0.06);
+    line-height: 1;
+  }
+
+  /* treatments list inside card */
+  .treatment-list {
+    list-style: none;
+    margin-top: 20px;
+  }
+  .treatment-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(201,168,124,0.08);
+    font-weight: 300;
+  }
+  .treatment-list li::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--rose);
+    flex-shrink: 0;
+  }
+
+  /* ─── PHILOSOPHY ─── */
+  #philosophy {
+    padding: 140px 48px;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .philosophy-quote {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--cream);
+    margin-bottom: 32px;
+  }
+  .philosophy-quote em { color: var(--gold); font-style: normal; }
+
+  .philosophy-attr {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── SPECIALISTS ─── */
+  #specialists {
+    padding: 100px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .specialists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 64px;
+  }
+
+  .specialist-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 40px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.4s, transform 0.4s;
+  }
+  .specialist-card:hover { border-color: rgba(201,168,124,0.4); transform: translateY(-4px); }
+
+  .specialist-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--rose) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--deep);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    filter: grayscale(1);
+    transition: filter 0.6s ease;
+  }
+  .specialist-card:hover .specialist-avatar { filter: grayscale(0); }
+
+  .specialist-name {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 6px;
+  }
+
+  .specialist-role {
+    font-size: 0.65rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 18px;
+  }
+
+  .specialist-bio {
+    font-size: 0.8rem;
+    line-height: 1.85;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .specialist-cert {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .cert-badge {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,168,124,0.25);
+    padding: 3px 8px;
+  }
+
+  /* ─── PROCESS ─── */
+  #process {
+    padding: 100px 48px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 64px;
+  }
+
+  .process-step {
+    padding: 40px 32px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .process-step:last-child { border-right: none; }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 300;
+    color: rgba(201,168,124,0.15);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--cream);
+    margin-bottom: 12px;
+  }
+
+  .step-body {
+    font-size: 0.78rem;
+    line-height: 1.85;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* ─── MAP SECTION ─── */
+  #map-section {
+    padding: 100px 48px;
+  }
+
+  .map-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .map-info { padding-top: 8px; }
+
+  .contact-block { margin-top: 40px; }
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .contact-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .contact-value {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--cream);
+  }
+
+  .map-frame-wrapper {
+    position: relative;
+    height: 460px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .map-frame-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    filter: invert(1) hue-rotate(180deg) saturate(0.6) brightness(0.7);
+  }
+
+  .map-overlay-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(0deg, rgba(14,11,10,0.9) 0%, transparent 100%);
+    padding: 20px 24px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    padding: 80px 48px 40px;
+    border-top: 1px solid var(--border);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 60px;
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .footer-tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .footer-col-title {
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 20px;
+  }
+
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 10px; }
+  .footer-links a {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-copy {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── PARTICLES CANVAS OVERLAY ─── */
+  #particle-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+
+  /* ─── MOBILE ─── */
+  @media (max-width: 900px) {
+    #navbar { padding: 16px 24px; }
+    .nav-links { display: none; }
+    #intro-strip { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+    #bento-wrapper { padding: 0 16px; }
+    .bento-grid {
+      grid-template-columns: 1fr;
+    }
+    .card-1, .card-2, .card-3, .card-4, .card-5, .card-6 {
+      grid-column: span 1; grid-row: span 1;
+    }
+    .specialists-grid, .process-steps { grid-template-columns: 1fr; }
+    .map-inner { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    #specialists, #process, #map-section, footer { padding: 80px 24px; }
+  }
+
+  /* ─── GLOW UTILITY ─── */
+  .gold-glow {
+    text-shadow: 0 0 40px rgba(201,168,124,0.3);
+  }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 16px;
+  }
+
+  /* ─── SCROLL REVEAL UTILITY ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+</style>
+</head>
+<body>
+
+<!-- CANVAS CONTAINER -->
+<div id="canvas-container"></div>
+<!-- PARTICLE CANVAS -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- ─────────────── NAVBAR ─────────────── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">ESTH<span>É</span>A</a>
+  <div class="nav-right">
+    <div class="nav-links" id="nav-links">
+      <a href="#services-section" data-i18n="nav_services">Services</a>
+      <a href="#specialists" data-i18n="nav_specialists">Specialists</a>
+      <a href="#map-section" data-i18n="nav_contact">Contact</a>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('cz')">CZ</button>
+      <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ─────────────── HERO ─────────────── -->
+<section id="hero">
+  <p class="hero-eyebrow" id="hero-eyebrow" data-i18n="hero_eyebrow">Praha · Rybná 716/24 · Centrum Mikropigmentace</p>
+  <h1 class="hero-title gold-glow" id="hero-title">
+    ESTH<em>É</em>A
+  </h1>
+  <p class="hero-subtitle" id="hero-subtitle" data-i18n="hero_subtitle">Premium Permanent Makeup &amp; Dermapigmentation</p>
+  <div class="hero-cta" id="hero-cta">
+    <a href="#services-section" class="btn-primary" data-i18n="hero_cta1">Discover Services</a>
+    <a href="#map-section" class="btn-ghost" data-i18n="hero_cta2">Book Consultation</a>
+  </div>
+  <div class="hero-scroll-hint" id="hero-scroll-hint">
+    <span data-i18n="hero_scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─────────────── INTRO STRIP ─────────────── -->
+<section id="intro-strip">
+  <div class="reveal" id="intro-left">
+    <p class="strip-label" data-i18n="intro_label">The Art of Precision</p>
+    <h2 class="strip-heading">
+      <span data-i18n="intro_heading1">Where medical</span><br/>
+      <em data-i18n="intro_heading2">precision meets</em><br/>
+      <span data-i18n="intro_heading3">beauty mastery</span>
+    </h2>
+  </div>
+  <div class="reveal" id="intro-right">
+    <p class="strip-body" data-i18n="intro_body">
+      ESTHÉA is Prague's most exclusive permanent makeup and dermapigmentation studio. Each procedure is a convergence of clinical precision, pigment science, and refined aesthetic sensibility — crafted individually for your unique facial architecture.
+    </p>
+    <div class="strip-stat-grid">
+      <div class="stat-item reveal">
+        <div class="stat-num">12+</div>
+        <div class="stat-label" data-i18n="stat1">Years of Mastery</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-num">4.8K</div>
+        <div class="stat-label" data-i18n="stat2">Clients Transformed</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-num">98%</div>
+        <div class="stat-label" data-i18n="stat3">Satisfaction Rate</div>
+      </div>
+      <div class="stat-item reveal">
+        <div class="stat-num">EU</div>
+        <div class="stat-label" data-i18n="stat4">Certified Standards</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── PHILOSOPHY ─────────────── -->
+<section id="philosophy">
+  <div class="section-divider"></div>
+  <blockquote class="philosophy-quote reveal">
+    "<span data-i18n="philosophy_quote">True beauty is not applied — it is <em>revealed</em>. We sculpt light and shadow directly into the skin, creating definition that awakens with you every morning.</span>"
+  </blockquote>
+  <p class="philosophy-attr reveal" data-i18n="philosophy_attr">— ESTHÉA Studio Philosophy</p>
+</section>
+
+<!-- ─────────────── SERVICES ─────────────── -->
+<section id="services-section">
+  <div class="services-header">
+    <p class="section-label" data-i18n="services_label">Our Expertise</p>
+    <h2 class="section-title"><em data-i18n="services_title1">Premium</em> <span data-i18n="services_title2">Procedures</span></h2>
+  </div>
+
+  <!-- Diagonal data signals -->
+  <div id="data-signals-container">
+    <span class="data-signal" id="sig1">POWDER BROWS</span>
+    <span class="data-signal" id="sig2">EYELINER</span>
+    <span class="data-signal" id="sig3">LIP BLUSH</span>
+    <span class="data-signal" id="sig4">ESTHÉA PRAGUE</span>
+    <span class="data-signal" id="sig5">DERMAPIGMENTATION</span>
+    <span class="data-signal" id="sig6">MICROPIGMENTATION</span>
+  </div>
+
+  <div id="bento-wrapper">
+    <div class="bento-grid" id="bento-grid">
+
+      <!-- Card 1: large -->
+      <div class="bento-card card-1" id="bc1">
+        <div class="bento-num">01</div>
+        <div class="bento-tag" data-i18n="bc1_tag">Signature Service</div>
+        <h3 class="bento-card-title"><em data-i18n="bc1_title1">Powder</em> <span data-i18n="bc1_title2">Brows</span></h3>
+        <p class="bento-card-body" data-i18n="bc1_body">A feather-soft technique depositing pigment in gradient micro-dots to mimic freshly applied powder. The result is a beautifully diffused, long-lasting brow with dimensional depth — tailored to your facial anatomy.</p>
+        <ul class="treatment-list">
+          <li data-i18n="bc1_t1">Ombré Powder Effect</li>
+          <li data-i18n="bc1_t2">Hybrid Brow Fusion</li>
+          <li data-i18n="bc1_t3">Combination Technique</li>
+          <li data-i18n="bc1_t4">Full Shape Reconstruction</li>
+        </ul>
+        <div class="bento-price">od 4 900 Kč</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bento-card card-2" id="bc2">
+        <div class="bento-num">02</div>
+        <div class="bento-tag" data-i18n="bc2_tag">Eye Definition</div>
+        <h3 class="bento-card-title"><em data-i18n="bc2_title1">Permanent</em> <span data-i18n="bc2_title2">Eyeliner</span></h3>
+        <p class="bento-card-body" data-i18n="bc2_body">Clinical precision for lash-line enhancement or dramatic winged definition. Crafted with micro-needle deposits along the lash root — invisible yet transformative.</p>
+        <div class="bento-price">od 3 800 Kč</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bento-card card-3" id="bc3">
+        <div class="bento-num">03</div>
+        <div class="bento-tag" data-i18n="bc3_tag">Lip Artistry</div>
+        <h3 class="bento-card-title"><em data-i18n="bc3_title1">Lip</em> <span data-i18n="bc3_title2">Blush</span></h3>
+        <p class="bento-card-body" data-i18n="bc3_body">Saturation from within — our aquarelle lip technique gives lips a naturally flushed, full appearance that lasts for years.</p>
+        <div class="bento-price">od 4 200 Kč</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="bento-card card-4" id="bc4">
+        <div class="bento-num">04</div>
+        <div class="bento-tag" data-i18n="bc4_tag">Medical</div>
+        <h3 class="bento-card-title"><em data-i18n="bc4_title1">Derma</em><br/><span data-i18n="bc4_title2">Pigmentation</span></h3>
+        <p class="bento-card-body" data-i18n="bc4_body">Post-surgical scar camouflage, areola reconstruction, and vitiligo coverage at clinical standards.</p>
+        <div class="bento-price">Individuální</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="bento-card card-5" id="bc5">
+        <div class="bento-num">05</div>
+        <div class="bento-tag" data-i18n="bc5_tag">Correction</div>
+        <h3 class="bento-card-title"><em data-i18n="bc5_title1">PMU</em> <span data-i18n="bc5_title2">Correction & Removal</span></h3>
+        <p class="bento-card-body" data-i18n="bc5_body">Expert colour correction and saline-based removal of existing permanent makeup. We restore, rebalance, and reinvent.</p>
+        <div class="bento-price">od 2 500 Kč</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="bento-card card-6" id="bc6">
+        <div class="bento-num">06</div>
+        <div class="bento-tag" data-i18n="bc6_tag">Scalp</div>
+        <h3 class="bento-card-title"><em data-i18n="bc6_title1">Scalp</em> <span data-i18n="bc6_title2">Micropigmentation</span></h3>
+        <p class="bento-card-body" data-i18n="bc6_body">Precision dot-matrix replication of hair follicles to create the appearance of a full, dense hairline. Ideal for hair thinning, alopecia, or post-transplant definition.</p>
+        <div class="bento-price">od 6 900 Kč</div>
+        <div class="bento-accent-line"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── SPECIALISTS ─────────────── -->
+<section id="specialists">
+  <p class="section-label reveal" data-i18n="spec_label">Our Team</p>
+  <h2 class="section-title reveal"><em data-i18n="spec_title1">Specialist</em> <span data-i18n="spec_title2">Profiles</span></h2>
+
+  <div class="specialists-grid">
+
+    <div class="specialist-card reveal" id="sp1">
+      <div class="specialist-avatar">K</div>
+      <div class="specialist-name" data-i18n="sp1_name">Kateřina Nováková</div>
+      <div class="specialist-role" data-i18n="sp1_role">Master Brow Artist · Medical PMU</div>
+      <p class="specialist-bio" data-i18n="sp1_bio">With over 12 years specialising in precision brow architecture, Kateřina is internationally certified in Powder, Ombré, and Hybrid techniques. Trained in Paris and Vienna, her work is defined by anatomical symmetry and pigment longevity.</p>
+      <div class="specialist-cert">
+        <span class="cert-badge">SPCP Certified</span>
+        <span class="cert-badge">EU Medical PMU</span>
+        <span class="cert-badge">PhiBrows Master</span>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal" id="sp2">
+      <div class="specialist-avatar">M</div>
+      <div class="specialist-name" data-i18n="sp2_name">Markéta Horáčková</div>
+      <div class="specialist-role" data-i18n="sp2_role">Eyeliner &amp; Lip Specialist</div>
+      <p class="specialist-bio" data-i18n="sp2_bio">Markéta's ultra-fine eyeliner work has been featured across Czech and Slovak beauty publications. She pioneers aquarelle lip blush techniques with colour theory rooted in skincare science — ensuring lasting vibrancy.</p>
+      <div class="specialist-cert">
+        <span class="cert-badge">PMU Academy Prague</span>
+        <span class="cert-badge">Colour Theory Cert.</span>
+        <span class="cert-badge">Bloodborne Pathogens</span>
+      </div>
+    </div>
+
+    <div class="specialist-card reveal" id="sp3">
+      <div class="specialist-avatar">L</div>
+      <div class="specialist-name" data-i18n="sp3_name">Lucie Blahová</div>
+      <div class="specialist-role" data-i18n="sp3_role">Medical Dermapigmentation</div>
+      <p class="specialist-bio" data-i18n="sp3_bio">Lucie's background in dermatology nursing gives her an unparalleled understanding of skin layers and healing. She specialises in areola reconstruction, scar camouflage, and collaborates directly with Prague's leading oncology clinics.</p>
+      <div class="specialist-cert">
+        <span class="cert-badge">Dermatology RN</span>
+        <span class="cert-badge">Medical Tattooing EU</span>
+        <span class="cert-badge">Oncology Partner</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─────────────── PROCESS ─────────────── -->
+<section id="process">
+  <p class="section-label reveal" data-i18n="proc_label">How It Works</p>
+  <h2 class="section-title reveal"><em data-i18n="proc_title1">The</em> <span data-i18n="proc_title2">ESTHÉA Process</span></h2>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">01</div>
+      <div class="step-title" data-i18n="step1_title">Consultation</div>
+      <p class="step-body" data-i18n="step1_body">A detailed 60-minute skin analysis, symmetry mapping, and pigment colour theory consultation. We photograph, measure, and architect your ideal result before any work begins.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">02</div>
+      <div class="step-title" data-i18n="step2_title">Design</div>
+      <p class="step-body" data-i18n="step2_body">Using golden ratio tools and your bone structure, we hand-sketch the design in removable pigment. Your approval is the only signal to proceed.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">03</div>
+      <div class="step-title" data-i18n="step3_title">Procedure</div>
+      <p class="step-body" data-i18n="step3_body">Performed under topical anaesthetic using sterile single-use cartridges and EU-certified pigments. Session duration: 90–150 minutes depending on technique.</p>
+    </div>
+    <div class="process-step reveal">
+      <div class="step-num">04</div>
+      <div class="step-title" data-i18n="step4_title">Aftercare & Touch-Up</div>
+      <p class="step-body" data-i18n="step4_body">A complimentary 4-week healing check and one included colour boost session. We provide a medical-grade aftercare kit and 24/7 WhatsApp aftercare support.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── MAP ─────────────── -->
+<section id="map-section">
+  <div class="map-inner">
+    <div class="map-info">
+      <p class="section-label reveal" data-i18n="map_label">Find Us</p>
+      <h2 class="section-title reveal"><em data-i18n="map_title1">Praha</em><br/><span data-i18n="map_title2">Studio</span></h2>
+      <div class="contact-block">
+        <div class="contact-item reveal">
+          <span class="contact-label" data-i18n="contact_addr_label">Address</span>
+          <span class="contact-value">Rybná 716/24, 110 00 Praha 1</span>
+        </div>
+        <div class="contact-item reveal">
+          <span class="contact-label" data-i18n="contact_hours_label">Studio Hours</span>
+          <span class="contact-value" data-i18n="contact_hours">Mon–Fri 9:00–19:00 · Sat 10:00–17:00</span>
+        </div>
+        <div class="contact-item reveal">
+          <span class="contact-label" data-i18n="contact_phone_label">Reservations</span>
+          <span class="contact-value">+420 777 123 456</span>
+        </div>
+        <div class="contact-item reveal">
+          <span class="contact-label">Email</span>
+          <span class="contact-value">studio@esthea.cz</span>
+        </div>
+      </div>
+      <div style="margin-top:32px;">
+        <a href="#" class="btn-primary" data-i18n="map_cta">Book Online</a>
+      </div>
+    </div>
+
+    <div class="map-frame-wrapper reveal">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.0965929!2d14.4223!3d50.0882!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94e806dc25c5%3A0x4c7e2a2af4b4a1d9!2sRybn%C3%A1+716%2F24%2C+110+00+Star%C3%A9+M%C4%9Bsto!5e0!3m2!1sen!2scz!4v1710000000000"
+        allowfullscreen="" loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+      <div class="map-overlay-label">ESTHÉA · Rybná 716/24 · Praha 1</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────── FOOTER ─────────────── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">ESTHÉA</div>
+      <p class="footer-tagline" data-i18n="footer_tagline">Centrum Mikropigmentace Praha.<br/>Where precision becomes permanent beauty.</p>
+    </div>
+    <div>
+      <div class="footer-col-title" data-i18n="footer_services">Services</div>
+      <ul class="footer-links">
+        <li><a href="#" data-i18n="footer_s1">Powder Brows</a></li>
+        <li><a href="#" data-i18n="footer_s2">Permanent Eyeliner</a></li>
+        <li><a href="#" data-i18n="footer_s3">Lip Blush</a></li>
+        <li><a href="#" data-i18n="footer_s4">Dermapigmentation</a></li>
+        <li><a href="#" data-i18n="footer_s5">Scalp Micropigmentation</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title" data-i18n="footer_studio">Studio</div>
+      <ul class="footer-links">
+        <li><a href="#" data-i18n="footer_about">About ESTHÉA</a></li>
+        <li><a href="#" data-i18n="footer_team">Our Specialists</a></li>
+        <li><a href="#" data-i18n="footer_gallery">Gallery</a></li>
+        <li><a href="#" data-i18n="footer_faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title" data-i18n="footer_legal">Legal</div>
+      <ul class="footer-links">
+        <li><a href="#" data-i18n="footer_privacy">Privacy Policy</a></li>
+        <li><a href="#" data-i18n="footer_terms">Terms of Service</a></li>
+        <li><a href="#" data-i18n="footer_gdpr">GDPR</a></li>
+        <li><a href="#" data-i18n="footer_cookies">Cookie Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 ESTHÉA s.r.o. · Rybná 716/24, Praha 1 · IČO: 123 45 678</p>
+    <p class="footer-copy" data-i18n="footer_rights">All Rights Reserved</p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════════════════ -->
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ────────────────────────────────
+   TRANSLATIONS
+──────────────────────────────── */
+const translations = {
+  en: {
+    nav_services: "Services",
+    nav_specialists: "Specialists",
+    nav_contact: "Contact",
+    hero_eyebrow: "Praha · Rybná 716/24 · Centrum Mikropigmentace",
+    hero_subtitle: "Premium Permanent Makeup & Dermapigmentation",
+    hero_cta1: "Discover Services",
+    hero_cta2: "Book Consultation",
+    hero_scroll: "Scroll",
+    intro_label: "The Art of Precision",
+    intro_heading1: "Where medical",
+    intro_heading2: "precision meets",
+    intro_heading3: "beauty mastery",
+    intro_body: "ESTHÉA is Prague's most exclusive permanent makeup and dermapigmentation studio. Each procedure is a convergence of clinical precision, pigment science, and refined aesthetic sensibility — crafted individually for your unique facial architecture.",
+    stat1: "Years of Mastery",
+    stat2: "Clients Transformed",
+    stat3: "Satisfaction Rate",
+    stat4: "Certified Standards",
+    philosophy_quote: "True beauty is not applied — it is revealed. We sculpt light and shadow directly into the skin, creating definition that awakens with you every morning.",
+    philosophy_attr: "— ESTHÉA Studio Philosophy",
+    services_label: "Our Expertise",
+    services_title1: "Premium",
+    services_title2: "Procedures",
+    bc1_tag: "Signature Service",
+    bc1_title1: "Powder",
+    bc1_title2: "Brows",
+    bc1_body: "A feather-soft technique depositing pigment in gradient micro-dots to mimic freshly applied powder. The result is a beautifully diffused, long-lasting brow with dimensional depth — tailored to your facial anatomy.",
+    bc1_t1: "Ombré Powder Effect",
+    bc1_t2: "Hybrid Brow Fusion",
+    bc1_t3: "Combination Technique",
+    bc1_t4: "Full Shape Reconstruction",
+    bc2_tag: "Eye Definition",
+    bc2_title1: "Permanent",
+    bc2_title2: "Eyeliner",
+    bc2_body: "Clinical precision for lash-line enhancement or dramatic winged definition. Crafted with micro-needle deposits along the lash root — invisible yet transformative.",
+    bc3_tag: "Lip Artistry",
+    bc3_title1: "Lip",
+    bc3_title2: "Blush",
+    bc3_body: "Saturation from within — our aquarelle lip technique gives lips a naturally flushed, full appearance that lasts for years.",
+    bc4_tag: "Medical",
+    bc4_title1: "Derma",
+    bc4_title2: "Pigmentation",
+    bc4_body: "Post-surgical scar camouflage, areola reconstruction, and vitiligo coverage at clinical standards.",
+    bc5_tag: "Correction",
+    bc5_title1: "PMU",
+    bc5_title2: "Correction & Removal",
+    bc5_body: "Expert colour correction and saline-based removal of existing permanent makeup. We restore, rebalance, and reinvent.",
+    bc6_tag: "Scalp",
+    bc6_title1: "Scalp",
+    bc6_title2: "Micropigmentation",
+    bc6_body: "Precision dot-matrix replication of hair follicles to create the appearance of a full, dense hairline. Ideal for hair thinning, alopecia, or post-transplant definition.",
+    spec_label: "Our Team",
+    spec_title1: "Specialist",
+    spec_title2: "Profiles",
+    sp1_name: "Kateřina Nováková",
+    sp1_role: "Master Brow Artist · Medical PMU",
+    sp1_bio: "With over 12 years specialising in precision brow architecture, Kateřina is internationally certified in Powder, Ombré, and Hybrid techniques. Trained in Paris and Vienna, her work is defined by anatomical symmetry and pigment longevity.",
+    sp2_name: "Markéta Horáčková",
+    sp2_role: "Eyeliner & Lip Specialist",
+    sp2_bio: "Markéta's ultra-fine eyeliner work has been featured across Czech and Slovak beauty publications. She pioneers aquarelle lip blush techniques with colour theory rooted in skincare science.",
+    sp3_name: "Lucie Blahová",
+    sp3_role: "Medical Dermapigmentation",
+    sp3_bio: "Lucie's background in dermatology nursing gives her an unparalleled understanding of skin layers and healing. She specialises in areola reconstruction, scar camouflage, and collaborates with Prague's leading oncology clinics.",
+    proc_label: "How It Works",
+    proc_title1: "The",
+    proc_title2: "ESTHÉA Process",
+    step1_title: "Consultation",
+    step1_body: "A detailed 60-minute skin analysis, symmetry mapping, and pigment colour theory consultation. We photograph, measure, and architect your ideal result before any work begins.",
+    step2_title: "Design",
+    step2_body: "Using golden ratio tools and your bone structure, we hand-sketch the design in removable pigment. Your approval is the only signal to proceed.",
+    step3_title: "Procedure",
+    step3_body: "Performed under topical anaesthetic using sterile single-use cartridges and EU-certified pigments. Session duration: 90–150 minutes depending on technique.",
+    step4_title: "Aftercare & Touch-Up",
+    step4_body: "A complimentary 4-week healing check and one included colour boost session. We provide a medical-grade aftercare kit and 24/7 WhatsApp aftercare support.",
+    map_label: "Find Us",
+    map_title1: "Praha",
+    map_title2: "Studio",
+    contact_addr_label: "Address",
+    contact_hours_label: "Studio Hours",
+    contact_hours: "Mon–Fri 9:00–19:00 · Sat 10:00–17:00",
+    contact_phone_label: "Reservations",
+    map_cta: "Book Online",
+    footer_tagline: "Centrum Mikropigmentace Praha.\nWhere precision becomes permanent beauty.",
+    footer_services: "Services",
+    footer_s1: "Powder Brows", footer_s2: "Permanent Eyeliner", footer_s3: "Lip Blush",
+    footer_s4: "Dermapigmentation", footer_s5: "Scalp Micropigmentation",
+    footer_studio: "Studio",
+    footer_about: "About ESTHÉA", footer_team: "Our Specialists", footer_gallery: "Gallery", footer_faq: "FAQ",
+    footer_legal: "Legal",
+    footer_privacy: "Privacy Policy", footer_terms: "Terms of Service", footer_gdpr: "GDPR", footer_cookies: "Cookie Policy",
+    footer_rights: "All Rights Reserved"
+  },
+  cz: {
+    nav_services: "Služby",
+    nav_specialists: "Specialisté",
+    nav_contact: "Kontakt",
+    hero_eyebrow: "Praha · Rybná 716/24 · Centrum Mikropigmentace",
+    hero_subtitle: "Prémiový Permanentní Makeup & Dermapigmentace",
+    hero_cta1: "Prohlédnout Služby",
+    hero_cta2: "Rezervace Konzultace",
+    hero_scroll: "Rolujte",
+    intro_label: "Umění Přesnosti",
+    intro_heading1: "Kde lékařská",
+    intro_heading2: "přesnost potkává",
+    intro_heading3: "mistrovství krásy",
+    intro_body: "ESTHÉA je nejexkluzivnější pražské studio permanentního makeupu a dermapigmentace. Každý zákrok je průsečíkem klinické přesnosti, pigmentové vědy a rafinovaného estetického cítění.",
+    stat1: "Let Zkušeností",
+    stat2: "Spokojených Klientek",
+    stat3: "Míra Spokojenosti",
+    stat4: "EU Certifikace",
+    philosophy_quote: "Skutečná krása se nenanese — odhalí se. Světlo a stín skulpturujeme přímo do pleti, vytvářejíce definici, která vás provází každé ráno.",
+    philosophy_attr: "— Filozofie studia ESTHÉA",
+    services_label: "Naše Expertise",
+    services_title1: "Prémiové",
+    services_title2: "Procedury",
+    bc1_tag: "Signature Služba",
+    bc1_title1: "Práškové",
+    bc1_title2: "Obočí",
+    bc1_body: "Jemná technika nanášení pigmentu v gradientních mikrotečkách imitující čerstvě nanesený pudr. Výsledkem je krásně difúzní, dlouhotrvající obočí s hloubkou.",
+    bc1_t1: "Ombré Práškový Efekt",
+    bc1_t2: "Hybridní Fúze Obočí",
+    bc1_t3: "Kombinovaná Technika",
+    bc1_t4: "Plná Rekonstrukce Tvaru",
+    bc2_tag: "Definice Očí",
+    bc2_title1: "Permanentní",
+    bc2_title2: "Oční Linky",
+    bc2_body: "Klinická přesnost pro zvýraznění řasové linky nebo dramatickou definici. Mikrojehličkové vklady podél kořene řas — neviditelné, ale transformující.",
+    bc3_tag: "Umění Rtů",
+    bc3_title1: "Blush",
+    bc3_title2: "Rtů",
+    bc3_body: "Nasycení zevnitř — naše aquarelová technika rtů dává rtům přirozeně splachovaný, plný vzhled na léta.",
+    bc4_tag: "Medicínská",
+    bc4_title1: "Derma",
+    bc4_title2: "pigmentace",
+    bc4_body: "Kamuflování jizev, rekonstrukce areoly a pokrytí vitiligo v klinickém standardu.",
+    bc5_tag: "Korekce",
+    bc5_title1: "PMU",
+    bc5_title2: "Korekce & Odstranění",
+    bc5_body: "Expertní korekce barev a fyziologické odstranění existujícího permanentního makeupu.",
+    bc6_tag: "Vlasová Linie",
+    bc6_title1: "Skalp",
+    bc6_title2: "Mikropigmentace",
+    bc6_body: "Precizní replikace vlasových folikulů pro vzhled plné vlasové linie. Ideální pro řídnutí vlasů, alopecii nebo definici po transplantaci.",
+    spec_label: "Náš Tým",
+    spec_title1: "Profily",
+    spec_title2: "Specialistů",
+    sp1_name: "Kateřina Nováková",
+    sp1_role: "Master Brow Artist · Medicínský PMU",
+    sp1_bio: "S více než 12 lety specializace v přesné architektuře obočí je Kateřina mezinárodně certifikována v technikách Powder, Ombré a Hybrid. Školena v Paříži a Vídni.",
+    sp2_name: "Markéta Horáčková",
+    sp2_role: "Specialistka na Oční Linky & Rty",
+    sp2_bio: "Práce Markéty s ultra-jemnými oční linkami byla prezentována v českých a slovenských kráse publikacích. Průkopnice aquarelových technik rtů.",
+    sp3_name: "Lucie Blahová",
+    sp3_role: "Medicínská Dermapigmentace",
+    sp3_bio: "Zázemí Lucie v ošetřovatelství dermatologie jí dává bezkonkurenční znalost vrstev kůže a hojení. Specializuje se na rekonstrukci areoly a kamuflování jizev.",
+    proc_label: "Jak to Funguje",
+    proc_title1: "Proces",
+    proc_title2: "ESTHÉA",
+    step1_title: "Konzultace",
+    step1_body: "Podrobná 60minutová analýza pleti, mapování symetrie a konzultace teorie pigmentových barev.",
+    step2_title: "Design",
+    step2_body: "Pomocí nástrojů zlatého řezu a vaší kostní struktury ručně načrtneme design v odstraněném pigmentu.",
+    step3_title: "Procedura",
+    step3_body: "Prováděna pod lokálním anestetikem pomocí sterilních jednorázových kartuší a EU certifikovaných pigmentů.",
+    step4_title: "Aftercare & Doúprava",
+    step4_body: "Bezplatná kontrola hojení po 4 týdnech a jedna zahrnutá session posílení barvy. Poskytujeme sadu aftercare.",
+    map_label: "Kde Nás Najdete",
+    map_title1: "Praha",
+    map_title2: "Studio",
+    contact_addr_label: "Adresa",
+    contact_hours_label: "Provozní Hodiny",
+    contact_hours: "Po–Pá 9:00–19:00 · So 10:00–17:00",
+    contact_phone_label: "Rezervace",
+    map_cta: "Rezervovat Online",
+    footer_tagline: "Centrum Mikropigmentace Praha.\nKde přesnost se stává trvalou krásou.",
+    footer_services: "Služby",
+    footer_s1: "Práškové Obočí", footer_s2: "Permanentní Oční Linky", footer_s3: "Blush Rtů",
+    footer_s4: "Dermapigmentace", footer_s5: "Skalp Mikropigmentace",
+    footer_studio: "Studio",
+    footer_about: "O ESTHÉA", footer_team: "Naši Specialisté", footer_gallery: "Galerie", footer_faq: "FAQ",
+    footer_legal: "Právní",
+    footer_privacy: "Zásady Ochrany", footer_terms: "Podmínky Použití", footer_gdpr: "GDPR", footer_cookies: "Cookie Politika",
+    footer_rights: "Všechna Práva Vyhrazena"
+  },
+  ru: {
+    nav_services: "Услуги",
+    nav_specialists: "Специалисты",
+    nav_contact: "Контакт",
+    hero_eyebrow: "Прага · Rybná 716/24 · Центр Микропигментации",
+    hero_subtitle: "Премиальный Перманентный Макияж & Дермапигментация",
+    hero_cta1: "Услуги Студии",
+    hero_cta2: "Записаться",
+    hero_scroll: "Прокрутить",
+    intro_label: "Искусство Точности",
+    intro_heading1: "Там, где медицинская",
+    intro_heading2: "точность встречает",
+    intro_heading3: "мастерство красоты",
+    intro_body: "ESTHÉA — самая эксклюзивная пражская студия перманентного макияжа и дермапигментации. Каждая процедура — это пересечение клинической точности, пигментной науки и изысканного эстетического чутья.",
+    stat1: "Лет Мастерства",
+    stat2: "Клиенток Преображено",
+    stat3: "Уровень Довольных",
+    stat4: "Сертификация ЕС",
+    philosophy_quote: "Настоящая красота не наносится — она раскрывается. Мы вписываем свет и тень прямо в кожу, создавая определённость, которая пробуждается вместе с вами каждое утро.",
+    philosophy_attr: "— Философия студии ESTHÉA",
+    services_label: "Наша Экспертиза",
+    services_title1: "Премиальные",
+    services_title2: "Процедуры",
+    bc1_tag: "Фирменная Услуга",
+    bc1_title1: "Пудровые",
+    bc1_title2: "Брови",
+    bc1_body: "Мягкая техника нанесения пигмента в градиентных микроточках, имитирующих свеженанесённую пудру. Результат — красиво рассеянные, долговечные брови.",
+    bc1_t1: "Ombré Эффект Пудры",
+    bc1_t2: "Гибридное Слияние Бровей",
+    bc1_t3: "Комбинированная Техника",
+    bc1_t4: "Полная Реконструкция Формы",
+    bc2_tag: "Определение Глаз",
+    bc2_title1: "Перманентная",
+    bc2_title2: "Подводка",
+    bc2_body: "Клиническая точность для усиления линии ресниц или драматичного крылышка. Микроиглы вдоль корня ресниц — невидимо, но трансформирующе.",
+    bc3_tag: "Губное Искусство",
+    bc3_title1: "Блаш",
+    bc3_title2: "Губ",
+    bc3_body: "Насыщение изнутри — наша акварельная техника губ дарит устойчивый естественный румяный вид.",
+    bc4_tag: "Медицинская",
+    bc4_title1: "Дерма",
+    bc4_title2: "Пигментация",
+    bc4_body: "Камуфляж рубцов после операций, реконструкция ареолы и покрытие витилиго на клиническом уровне.",
+    bc5_tag: "Коррекция",
+    bc5_title1: "ПМУ",
+    bc5_title2: "Коррекция & Удаление",
+    bc5_body: "Экспертная цветокоррекция и физиологическое удаление существующего перманентного макияжа.",
+    bc6_tag: "Линия Волос",
+    bc6_title1: "Микропигментация",
+    bc6_title2: "Кожи Головы",
+    bc6_body: "Точная репликация волосяных фолликулов для создания вида полной плотной линии волос.",
+    spec_label: "Наша Команда",
+    spec_title1: "Профили",
+    spec_title2: "Специалистов",
+    sp1_name: "Катержина Новакова",
+    sp1_role: "Мастер Бровист · Медицинский ПМУ",
+    sp1_bio: "С более чем 12-летним опытом в точной архитектуре бровей, Катержина имеет международные сертификаты в техниках Powder, Ombré и Hybrid.",
+    sp2_name: "Маркета Горачкова",
+    sp2_role: "Специалист по Подводке и Губам",
+    sp2_bio: "Работы Маркеты с ультратонкой подводкой публиковались в чешских и словацких журналах о красоте.",
+    sp3_name: "Луция Благова",
+    sp3_role: "Медицинская Дермапигментация",
+    sp3_bio: "Медицинское образование Луции в дерматологии даёт ей непревзойдённое понимание слоёв кожи и заживления.",
+    proc_label: "Как Это Работает",
+    proc_title1: "Процесс",
+    proc_title2: "ESTHÉA",
+    step1_title: "Консультация",
+    step1_body: "Подробный 60-минутный анализ кожи, картирование симметрии и консультация по теории пигментных цветов.",
+    step2_title: "Дизайн",
+    step2_body: "Используя инструменты золотого сечения, мы вручную набрасываем дизайн в съёмном пигменте.",
+    step3_title: "Процедура",
+    step3_body: "Выполняется под местной анестезией с использованием стерильных одноразовых картриджей и сертифицированных ЕС пигментов.",
+    step4_title: "Уход и Подправка",
+    step4_body: "Бесплатная проверка заживления через 4 недели и одна включённая сессия усиления цвета.",
+    map_label: "Как Нас Найти",
+    map_title1: "Студия",
+    map_title2: "Прага",
+    contact_addr_label: "Адрес",
+    contact_hours_label: "Часы Работы",
+    contact_hours: "Пн–Пт 9:00–19:00 · Сб 10:00–17:00",
+    contact_phone_label: "Запись",
+    map_cta: "Записаться Онлайн",
+    footer_tagline: "Центр Микропигментации Прага.\nГде точность становится постоянной красотой.",
+    footer_services: "Услуги",
+    footer_s1: "Пудровые Брови", footer_s2: "Перманентная Подводка", footer_s3: "Блаш Губ",
+    footer_s4: "Дермапигментация", footer_s5: "Микропигментация Кожи Головы",
+    footer_studio: "Студия",
+    footer_about: "Об ESTHÉA", footer_team: "Наши Специалисты", footer_gallery: "Галерея", footer_faq: "FAQ",
+    footer_legal: "Правовое",
+    footer_privacy: "Политика Конфиденциальности", footer_terms: "Условия Использования",
+    footer_gdpr: "GDPR", footer_cookies: "Политика Cookie",
+    footer_rights: "Все Права Защищены"
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.toLowerCase() === lang);
+  });
+  const t = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+}
+
+/* ────────────────────────────────
+   THREE.JS SETUP
+──────────────────────────────── */
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 4.6);
+
+// GEOMETRY
+const geometry = new THREE.TorusKnotGeometry(1.2, 0.3, 160, 24, 2, 3);
+
+// MATERIAL
+const material = new THREE.MeshStandardMaterial({
+  color: 0xe6c7b0,
+  metalness: 1.0,
+  roughness: 0.03
+});
+
+const knot = new THREE.Mesh(geometry, material);
+knot.position.set(0, 0, 0);
+scene.add(knot);
+
+// LIGHTS
+const dirLight1 = new THREE.DirectionalLight(0xffffff, 5.0);
+dirLight1.position.set(6, 6, 6);
+scene.add(dirLight1);
+
+const dirLight2 = new THREE.DirectionalLight(0xffb6c1, 3.5);
+dirLight2.position.set(-6, -2, -4);
+scene.add(dirLight2);
+
+const dirLight3 = new THREE.DirectionalLight(0xffd700, 2.0);
+dirLight3.position.set(0, -6, 4);
+scene.add(dirLight3);
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambientLight);
+
+// MOUSE TRACKING
+let mouseX = 0, mouseY = 0;
+let targetRotX = 0, targetRotY = 0;
+let currentRotX = 0, currentRotY = 0;
+
+document.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+// SCROLL-DRIVEN CAMERA
+let scrollProgress = 0;
+let wireframeActive = false;
+let knotVisible = true;
+
+window.addEventListener('scroll', () => {
+  scrollProgress = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+});
+
+// GSAP camera zoom on scroll
+ScrollTrigger.create({
+  trigger: '#intro-strip',
+  start: 'top center',
+  end: 'bottom center',
+  scrub: 1.5,
+  onUpdate: (self) => {
+    const z = THREE.MathUtils.lerp(4.6, 2.2, self.progress);
+    gsap.to(camera.position, { z, duration: 0.6, ease: 'power2.out' });
+  }
+});
+
+// Wireframe on services section
+ScrollTrigger.create({
+  trigger: '#services-section',
+  start: 'top 60%',
+  end: 'bottom 40%',
+  onEnter: () => {
+    gsap.to(material, { roughness: 0.5, duration: 0.8 });
+    material.wireframe = true;
+    wireframeActive = true;
+    gsap.to('#particle-canvas', { opacity: 1, duration: 0.8 });
+  },
+  onLeave: () => {
+    material.wireframe = false;
+    wireframeActive = false;
+    gsap.to(material, { roughness: 0.03, duration: 1.2 });
+    gsap.to('#particle-canvas', { opacity: 0, duration: 1.2 });
+    gsap.to(camera.position, { z: 4.6, duration: 1.5, ease: 'power3.out' });
+  },
+  onEnterBack: () => {
+    material.wireframe = true;
+    wireframeActive = true;
+    gsap.to('#particle-canvas', { opacity: 1, duration: 0.6 });
+  },
+  onLeaveBack: () => {
+    material.wireframe = false;
+    wireframeActive = false;
+    gsap.to(material, { roughness: 0.03, duration: 1.2 });
+    gsap.to('#particle-canvas', { opacity: 0, duration: 1.2 });
+    gsap.to(camera.position, { z: 4.6, duration: 1.5, ease: 'power3.out' });
+  }
+});
+
+// ANIMATION LOOP
+function animate() {
+  requestAnimationFrame(animate);
+
+  // smooth mouse tracking
+  targetRotY = mouseX * 0.5;
+  targetRotX = -mouseY * 0.3;
+  currentRotX = THREE.MathUtils.lerp(currentRotX, targetRotX, 0.05);
+  currentRotY = THREE.MathUtils.lerp(currentRotY, targetRotY, 0.05);
+
+  knot.rotation.x = currentRotX + Date.now() * 0.0002;
+  knot.rotation.y = currentRotY + Date.now() * 0.0003;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+// RESIZE
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  resizeParticleCanvas();
+});
+
+/* ────────────────────────────────
+   PARTICLE SYSTEM (2D Canvas)
+──────────────────────────────── */
+const pCanvas = document.getElementById('particle-canvas');
+const pCtx = pCanvas.getContext('2d');
+
+function resizeParticleCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+resizeParticleCanvas();
+
+const PARTICLE_COUNT = 280;
+const particles = [];
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: 0.5 + Math.random() * 1.2,
+    vy: -(0.5 + Math.random() * 1.2),
+    alpha: Math.random(),
+    size: Math.random() * 1.5 + 0.3,
+    trail: []
+  });
+}
+
+function animateParticles() {
+  requestAnimationFrame(animateParticles);
+  if (!wireframeActive) return;
+
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+  particles.forEach(p => {
+    // 45-degree diagonal movement
+    p.x += p.vx;
+    p.y += p.vy;
+
+    // wrap around
+    if (p.x > pCanvas.width + 20) p.x = -20;
+    if (p.y < -20) p.y = pCanvas.height + 20;
+
+    p.trail.push({ x: p.x, y: p.y });
+    if (p.trail.length > 18) p.trail.shift();
+
+    // draw trail line
+    if (p.trail.length > 2) {
+      pCtx.beginPath();
+      pCtx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (let t = 1; t < p.trail.length; t++) {
+        pCtx.lineTo(p.trail[t].x, p.trail[t].y);
+      }
+      const grad = pCtx.createLinearGradient(
+        p.trail[0].x, p.trail[0].y,
+        p.trail[p.trail.length - 1].x, p.trail[p.trail.length - 1].y
+      );
+      grad.addColorStop(0, 'rgba(201,168,124,0)');
+      grad.addColorStop(1, `rgba(212,160,154,${p.alpha * 0.7})`);
+      pCtx.strokeStyle = grad;
+      pCtx.lineWidth = p.size;
+      pCtx.stroke();
+    }
+
+    // dot at tip
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+    pCtx.fillStyle = `rgba(201,168,124,${p.alpha})`;
+    pCtx.fill();
+  });
+}
+animateParticles();
+
+/* ────────────────────────────────
+   DATA SIGNALS (diagonal text)
+──────────────────────────────── */
+const signals = ['sig1','sig2','sig3','sig4','sig5','sig6'];
+const signalTexts = ['POWDER BROWS','EYELINER','LIP BLUSH','ESTHÉA PRAGUE','DERMAPIGMENTATION','MICROPIGMENTATION'];
+let signalInterval = null;
+
+function launchSignal(index) {
+  const el = document.getElementById(signals[index]);
+  const startX = Math.random() * window.innerWidth * 0.5;
+  const startY = window.innerHeight * 0.8 + Math.random() * 100;
+  gsap.set(el, { x: startX, y: startY, opacity: 0 });
+  gsap.to(el, {
+    x: startX + window.innerWidth * 0.55,
+    y: startY - window.innerHeight * 0.6,
+    opacity: 1,
+    duration: 0.3,
+    ease: 'power2.out',
+    onComplete: () => {
+      gsap.to(el, { opacity: 0, duration: 0.5, delay: 0.4 });
+    }
+  });
+}
+
+ScrollTrigger.create({
+  trigger: '#services-section',
+  start: 'top 60%',
+  end: 'bottom 40%',
+  onEnter: () => {
+    let idx = 0;
+    signalInterval = setInterval(() => {
+      launchSignal(idx % signals.length);
+      idx++;
+    }, 700);
+  },
+  onLeave: () => clearInterval(signalInterval),
+  onEnterBack: () => {
+    let idx = 0;
+    signalInterval = setInterval(() => {
+      launchSignal(idx % signals.length);
+      idx++;
+    }, 700);
+  },
+  onLeaveBack: () => clearInterval(signalInterval)
+});
+
+/* ────────────────────────────────
+   BENTO GRID DIAGONAL EXIT
+──────────────────────────────── */
+ScrollTrigger.create({
+  trigger: '#services-section',
+  start: 'top top',
+  end: 'bottom top',
+  pin: false,
+  scrub: 1,
+  onUpdate: (self) => {
+    if (self.progress > 0.7) {
+      const p = (self.progress - 0.7) / 0.3;
+      gsap.set('#bento-grid', {
+        x: `${p * 50}vw`,
+        y: `${-p * 30}vh`,
+        opacity: 1 - p * 0.7
+      });
+    } else {
+      gsap.set('#bento-grid', { x: 0, y: 0, opacity: 1 });
+    }
+  }
+});
+
+/* ────────────────────────────────
+   BENTO CARD TILT (Mouse)
+──────────────────────────────── */
+document.querySelectorAll('.bento-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = (e.clientX - cx) / rect.width;
+    const dy = (e.clientY - cy) / rect.height;
+    card.style.transform = `perspective(800px) rotateY(${dx * 8}deg) rotateX(${-dy * 8}deg) translateZ(6px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateZ(0)';
+    card.style.transition = 'transform 0.6s ease';
+  });
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'transform 0.1s ease';
+  });
+});
+
+/* ────────────────────────────────
+   HERO ENTRANCE ANIMATIONS
+──────────────────────────────── */
+const heroTl = gsap.timeline({ delay: 0.3 });
+heroTl
+  .to('#hero-eyebrow', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' })
+  .to('#hero-title', { opacity: 1, y: 0, duration: 1.2, ease: 'power3.out' }, '-=0.6')
+  .to('#hero-subtitle', { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }, '-=0.7')
+  .to('#hero-cta', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, '-=0.6')
+  .to('#hero-scroll-hint', { opacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.3');
+
+/* ────────────────────────────────
+   SCROLL REVEAL
+──────────────────────────────── */
+gsap.utils.toArray('.reveal').forEach(el => {
+  gsap.to(el, {
+    opacity: 1,
+    y: 0,
+    duration: 1,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: el,
+      start: 'top 88%',
+      toggleActions: 'play none none none'
+    }
+  });
+});
+
+/* ────────────────────────────────
+   BENTO CARDS STAGGER REVEAL
+──────────────────────────────── */
+gsap.utils.toArray('.bento-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0,
+    y: 40,
+    duration: 0.9,
+    delay: i * 0.1,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: card,
+      start: 'top 90%',
+      toggleActions: 'play none none none'
+    }
+  });
+});
+
+/* ────────────────────────────────
+   SPECIALIST CARDS REVEAL
+──────────────────────────────── */
+gsap.utils.toArray('.specialist-card').forEach((card, i) => {
+  gsap.from(card, {
+    opacity: 0,
+    y: 50,
+    duration: 1,
+    delay: i * 0.15,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: card,
+      start: 'top 88%',
+      toggleActions: 'play none none none'
+    }
+  });
+});
+
+/* ────────────────────────────────
+   PROCESS STEPS REVEAL
+──────────────────────────────── */
+gsap.utils.toArray('.process-step').forEach((step, i) => {
+  gsap.from(step, {
+    opacity: 0,
+    x: -30,
+    duration: 0.9,
+    delay: i * 0.12,
+    ease: 'power3.out',
+    scrollTrigger: {
+      trigger: step,
+      start: 'top 88%',
+      toggleActions: 'play none none none'
+    }
+  });
+});
+
+/* ────────────────────────────────
+   STAT COUNTER ANIMATION
+──────────────────────────────── */
+const statNums = document.querySelectorAll('.stat-num');
+statNums.forEach(el => {
+  ScrollTrigger.create({
+    trigger: el,
+    start: 'top 90%',
+    once: true,
+    onEnter: () => {
+      const text = el.textContent;
+      const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+      const suffix = text.replace(/[0-9.]/g, '');
+      if (!isNaN(num) && num > 0) {
+        let obj = { val: 0 };
+        gsap.to(obj, {
+          val: num,
+          duration: 1.8,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = (num < 10 ? obj.val.toFixed(1) : Math.floor(obj.val)) + suffix;
+          }
+        });
+      }
+    }
+  });
+});
+
+/* ────────────────────────────────
+   SUBTLE BACKGROUND GRADIENT ON SCROLL
+──────────────────────────────── */
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  const h = document.body.scrollHeight - window.innerHeight;
+  const p = y / h;
+  const r = Math.round(14 + p * 6);
+  const g = Math.round(11 + p * 4);
+  const b = Math.round(10 + p * 3);
+  document.body.style.backgroundColor = `rgb(${r},${g},${b})`;
+});
+
+</script>
+</body>
+</html>
